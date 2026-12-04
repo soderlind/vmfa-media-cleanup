@@ -4,7 +4,7 @@
  * Tab navigation is handled by PHP (nav-tab-wrapper).
  * This component renders the content for the active subtab.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { useEffect } from '@wordpress/element';
@@ -21,16 +21,24 @@ import { StatsCard } from './StatsCard';
 /**
  * Main dashboard component - renders content for the active subtab.
  *
- * @return {JSX.Element} Dashboard UI.
+ * @return {Element} Dashboard UI.
  */
 export function CleanupDashboard() {
 	const scan = useScanStatus();
 	// Get active subtab from PHP (via localized script).
 	const activeTab = window.vmfaMediaCleanup?.activeSubtab || 'scan';
 
-	const resultTabs = [ 'unused', 'duplicate', 'oversized', 'flagged', 'trash' ];
+	const resultTabs = [
+		'unused',
+		'duplicate',
+		'oversized',
+		'flagged',
+		'trash',
+	];
 
-	const results = useResults( resultTabs.includes( activeTab ) ? activeTab : 'unused' );
+	const results = useResults(
+		resultTabs.includes( activeTab ) ? activeTab : 'unused'
+	);
 
 	const scanDependentTabs = [ 'unused', 'duplicate', 'oversized', 'flagged' ];
 	const isResultTab = resultTabs.includes( activeTab );
@@ -80,7 +88,9 @@ export function CleanupDashboard() {
 						</Button>
 					</div>
 				) }
-				{ isResultTab && ! needsScan && <ResultsPanel results={ results } /> }
+				{ isResultTab && ! needsScan && (
+					<ResultsPanel results={ results } />
+				) }
 				{ activeTab === 'settings' && <SettingsPanel /> }
 			</div>
 		</div>

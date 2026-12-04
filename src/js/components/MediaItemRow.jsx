@@ -1,13 +1,19 @@
 /**
  * MediaItemRow — Single media item in results list.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
-import { archive, trash, starEmpty, starFilled, backup } from '@wordpress/icons';
+import {
+	archive,
+	trash,
+	starEmpty,
+	starFilled,
+	backup,
+} from '@wordpress/icons';
 import { ConfirmModal } from './ConfirmModal';
 
 /**
@@ -17,7 +23,9 @@ import { ConfirmModal } from './ConfirmModal';
  * @return {string} Formatted size.
  */
 function formatSize( bytes ) {
-	if ( ! bytes ) return '—';
+	if ( ! bytes ) {
+		return '—';
+	}
 	const units = [ 'B', 'KB', 'MB', 'GB' ];
 	let i = 0;
 	let size = bytes;
@@ -37,17 +45,13 @@ function formatSize( bytes ) {
  * @param {boolean}  props.isSelected Whether item is selected.
  * @param {Function} props.onToggle   Toggle selection callback.
  * @param {Function} props.onAction   Action callback.
- * @return {JSX.Element}              Media item row.
+ * @return {Element}              Media item row.
  */
-export function MediaItemRow( {
-	item,
-	type,
-	isSelected,
-	onToggle,
-	onAction,
-} ) {
+export function MediaItemRow( { item, type, isSelected, onToggle, onAction } ) {
 	const [ confirmAction, setConfirmAction ] = useState( null );
-	const [ isFlagged, setIsFlagged ] = useState( !! item.is_flagged || type === 'flagged' );
+	const [ isFlagged, setIsFlagged ] = useState(
+		!! item.is_flagged || type === 'flagged'
+	);
 	const id = item.id || item.attachment_id;
 	const isTrashed = !! item.is_trashed || type === 'trash';
 
@@ -103,15 +107,11 @@ export function MediaItemRow( {
 					</a>
 				</div>
 				<div className="vmfa-cleanup-item__meta">
-					{ item.mime_type && (
-						<span>{ item.mime_type }</span>
-					) }
+					{ item.mime_type && <span>{ item.mime_type }</span> }
 					{ item.file_size > 0 && (
 						<span>{ formatSize( item.file_size ) }</span>
 					) }
-					{ item.dimensions && (
-						<span>{ item.dimensions }</span>
-					) }
+					{ item.dimensions && <span>{ item.dimensions }</span> }
 					{ type === 'oversized' && item.over_by > 0 && (
 						<span className="vmfa-cleanup-item__over">
 							{ __( 'Over by:', 'vmfa-media-cleanup' ) }{ ' ' }
@@ -137,7 +137,10 @@ export function MediaItemRow( {
 						/>
 						<Button
 							icon={ trash }
-							label={ __( 'Delete permanently', 'vmfa-media-cleanup' ) }
+							label={ __(
+								'Delete permanently',
+								'vmfa-media-cleanup'
+							) }
 							size="small"
 							isDestructive
 							onClick={ () => handleAction( 'delete' ) }
@@ -147,12 +150,18 @@ export function MediaItemRow( {
 					<>
 						<Button
 							icon={ isFlagged ? starFilled : starEmpty }
-							label={ isFlagged
-								? __( 'Unflag', 'vmfa-media-cleanup' )
-								: __( 'Flag for review', 'vmfa-media-cleanup' )
+							label={
+								isFlagged
+									? __( 'Unflag', 'vmfa-media-cleanup' )
+									: __(
+											'Flag for review',
+											'vmfa-media-cleanup'
+										)
 							}
 							size="small"
-							onClick={ () => handleAction( isFlagged ? 'unflag' : 'flag' ) }
+							onClick={ () =>
+								handleAction( isFlagged ? 'unflag' : 'flag' )
+							}
 						/>
 						<Button
 							icon={ archive }

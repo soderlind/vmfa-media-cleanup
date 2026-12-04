@@ -1,7 +1,7 @@
 /**
  * ScanProgress — Scan controls and progress indicator.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';
@@ -13,18 +13,11 @@ import { search, cancelCircleFilled, reset } from '@wordpress/icons';
  *
  * @param {Object} props      Component props.
  * @param {Object} props.scan Scan state from useScanStatus hook.
- * @return {JSX.Element}      Progress UI.
+ * @return {Element}      Progress UI.
  */
 export function ScanProgress( { scan } ) {
-	const {
-		status,
-		phase,
-		progress,
-		error,
-		startScan,
-		cancelScan,
-		resetScan,
-	} = scan;
+	const { status, phase, progress, error, startScan, cancelScan, resetScan } =
+		scan;
 
 	const isRunning = status === 'running';
 	const isDone = status === 'complete';
@@ -50,7 +43,10 @@ export function ScanProgress( { scan } ) {
 
 			{ isDone && (
 				<Notice status="success" isDismissible={ false }>
-					{ __( 'Scan completed successfully.', 'vmfa-media-cleanup' ) }
+					{ __(
+						'Scan completed successfully.',
+						'vmfa-media-cleanup'
+					) }
 				</Notice>
 			) }
 
@@ -113,9 +109,8 @@ export function ScanProgress( { scan } ) {
 					</div>
 
 					<div className="vmfa-cleanup-scan__detail">
-						{ progress.processed } / { progress.total }
-						{ ' ' }
-						({ percent }%)
+						{ progress.processed } / { progress.total } ({ percent }
+						%)
 					</div>
 				</div>
 			) }

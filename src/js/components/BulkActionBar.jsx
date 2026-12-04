@@ -1,7 +1,7 @@
 /**
  * BulkActionBar — Toolbar for bulk actions on selected items.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';
@@ -18,7 +18,7 @@ import { ConfirmModal } from './ConfirmModal';
  * @param {string}   props.type             Current filter type.
  * @param {Function} props.onAction         Action callback.
  * @param {Function} props.onClearSelection Clear selection callback.
- * @return {JSX.Element}                    Bulk action bar.
+ * @return {Element}                    Bulk action bar.
  */
 export function BulkActionBar( {
 	selected,
@@ -30,7 +30,11 @@ export function BulkActionBar( {
 	const count = selected.length;
 
 	const handleAction = ( action ) => {
-		if ( action === 'trash' || action === 'archive' || action === 'delete' ) {
+		if (
+			action === 'trash' ||
+			action === 'archive' ||
+			action === 'delete'
+		) {
 			setConfirmAction( action );
 		} else {
 			onAction( action, selected );
@@ -40,8 +44,7 @@ export function BulkActionBar( {
 	return (
 		<div className="vmfa-cleanup-bulk-bar">
 			<span className="vmfa-cleanup-bulk-bar__count">
-				{ count }{ ' ' }
-				{ __( 'selected', 'vmfa-media-cleanup' ) }
+				{ count } { __( 'selected', 'vmfa-media-cleanup' ) }
 			</span>
 
 			{ type === 'trash' ? (
@@ -103,10 +106,7 @@ export function BulkActionBar( {
 				</>
 			) }
 
-			<Button
-				variant="link"
-				onClick={ onClearSelection }
-			>
+			<Button variant="link" onClick={ onClearSelection }>
 				{ __( 'Clear', 'vmfa-media-cleanup' ) }
 			</Button>
 

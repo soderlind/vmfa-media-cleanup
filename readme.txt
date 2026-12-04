@@ -1,10 +1,10 @@
 === Virtual Media Folders — Media Cleanup ===
 Contributors: PerS
 Tags: media, cleanup, unused, duplicates, virtual-media-folders
-Requires at least: 6.8
+Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.4.1
+Stable tag: 1.4.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,11 @@ Yes. Scanning runs in the background via Action Scheduler with configurable batc
 4. Settings panel with threshold configuration.
 
 == Changelog ==
+
+= 1.4.2 =
+* Fixed: Starting or re-running a scan no longer fails with a PHP fatal error (call to the removed Plugin::maybe_load_action_scheduler()).
+* Changed: Minimum WordPress version is now 7.0.
+* Changed: Updated dependencies, including Action Scheduler 4.
 
 = 1.4.1 =
 * Changed: Tested up to WordPress 7.2.

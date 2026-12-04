@@ -1,7 +1,7 @@
 /**
  * StatsCard component — Displays media cleanup statistics.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';
@@ -10,9 +10,9 @@ import { Card, CardBody } from '@wordpress/components';
 /**
  * Stats card component showing media cleanup statistics.
  *
- * @param {Object}  props       Component props.
- * @param {Object}  props.stats Stats data from useScanStatus.
- * @return {JSX.Element|null} Stats card or null if no stats.
+ * @param {Object} props       Component props.
+ * @param {Object} props.stats Stats data from useScanStatus.
+ * @return {Element|null} Stats card or null if no stats.
  */
 export function StatsCard( { stats } ) {
 	if ( ! stats ) {
