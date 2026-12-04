@@ -1,6 +1,6 @@
 {
 	"name": "vmfa-media-cleanup",
-	"version": "1.4.0",
+	"version": "1.4.1",
 	"description": "Media maintenance add-on for Virtual Media Folders.",
 	"author": "Per Soderlind",
 	"license": "GPL-2.0-or-later",
@@ -8,7 +8,7 @@
 		"build": "wp-scripts build src/js/index.js --output-path=build",
 		"start": "wp-scripts start src/js/index.js --output-path=build",
 		"lint:js": "wp-scripts lint-js src/js",
-		"lint:css": "wp-scripts lint-style src/css",
+		"lint:css": "wp-scripts lint-style src/styles",
 		"lint:tokens": "stylelint --config .stylelintrc.tokens.mjs \"src/**/*.{css,scss}\"",
 		"test": "vitest run",
 		"test:watch": "vitest",
