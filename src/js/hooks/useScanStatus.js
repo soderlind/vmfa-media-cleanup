@@ -1,7 +1,5 @@
 /**
  * Hook: useScanStatus — Polls scan progress from REST API.
- *
- * @package VmfaMediaCleanup
  */
 
 import { useState, useEffect, useCallback, useRef } from '@wordpress/element';

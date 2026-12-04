@@ -1,7 +1,5 @@
 /**
  * Hook: useResults — Fetches and manages scan results.
- *
- * @package VmfaMediaCleanup
  */
 
 import { useState, useCallback, useEffect, useRef } from '@wordpress/element';
@@ -53,7 +51,9 @@ export function useResults( initialType = 'unused' ) {
 			}
 
 			setResults( json.items ?? json );
-			setTotal( json.total ?? ( json.items ? json.items.length : json.length ) );
+			setTotal(
+				json.total ?? ( json.items ? json.items.length : json.length )
+			);
 		} catch ( err ) {
 			if ( requestId !== requestIdRef.current ) {
 				return;
