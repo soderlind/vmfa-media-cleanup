@@ -71,7 +71,7 @@ class ReferenceIndex {
 		global $wpdb;
 
 		$table_name = $wpdb->prefix . self::TABLE_NAME;
-		$wpdb->query( "DROP TABLE IF EXISTS $table_name" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+		$wpdb->query( "DROP TABLE IF EXISTS $table_name" ); // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange -- Plugin-owned table name; uninstall cleanup.
 	}
 
 	/**
@@ -97,7 +97,7 @@ class ReferenceIndex {
 
 		$table_name = $wpdb->prefix . self::TABLE_NAME;
 
-		$count = $wpdb->get_var(
+		$count = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; result must be fresh.
 			$wpdb->prepare(
 				"SELECT COUNT(*) FROM $table_name WHERE attachment_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$attachment_id
@@ -118,7 +118,7 @@ class ReferenceIndex {
 
 		$table_name = $wpdb->prefix . self::TABLE_NAME;
 
-		return $wpdb->get_results(
+		return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table; result must be fresh.
 			$wpdb->prepare(
 				"SELECT source_type, source_id FROM $table_name WHERE attachment_id = %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 				$attachment_id
@@ -140,7 +140,7 @@ class ReferenceIndex {
 
 		$table_name = $wpdb->prefix . self::TABLE_NAME;
 
-		$wpdb->insert(
+		$wpdb->insert( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Insert into custom table.
 			$table_name,
 			array(
 				'attachment_id' => $attachment_id,
@@ -169,14 +169,14 @@ class ReferenceIndex {
 		$format     = array();
 
 		foreach ( $records as $record ) {
-			$values[] = $wpdb->prepare( '(%d, %s, %d)', $record[ 'attachment_id' ], $record[ 'source_type' ], $record[ 'source_id' ] );
+			$values[] = $wpdb->prepare( '(%d, %s, %d)', $record['attachment_id'], $record['source_type'], $record['source_id'] );
 		}
 
 		// Insert in chunks to avoid query size limits.
 		$chunks = array_chunk( $values, 500 );
 		foreach ( $chunks as $chunk ) {
 			$sql = "INSERT INTO $table_name (attachment_id, source_type, source_id) VALUES " . implode( ', ', $chunk ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
+			$wpdb->query( $sql ); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Values prepared individually above.
 		}
 	}
 
@@ -340,23 +340,24 @@ class ReferenceIndex {
 
 		// Block editor: wp-image-{id} class.
 		if ( preg_match_all( '/wp-image-(\d+)/', $content, $matches ) ) {
-			$ids = array_merge( $ids, array_map( 'intval', $matches[ 1 ] ) );
+			$ids = array_merge( $ids, array_map( 'intval', $matches[1] ) );
 		}
 
+		// phpcs:ignore Squiz.PHP.CommentedOutCode.Found -- Describes the matched pattern, not code.
 		// Block editor: {"id":{id}} in wp:image, wp:cover, wp:video, wp:audio.
 		if ( preg_match_all( '/wp:(image|cover|video|audio|file)\s+\{[^}]*"id"\s*:\s*(\d+)/', $content, $matches ) ) {
-			$ids = array_merge( $ids, array_map( 'intval', $matches[ 2 ] ) );
+			$ids = array_merge( $ids, array_map( 'intval', $matches[2] ) );
 		}
 
 		// Block editor: wp:media-text {"mediaId":{id}}.
 		if ( preg_match_all( '/wp:media-text\s+\{[^}]*"mediaId"\s*:\s*(\d+)/', $content, $matches ) ) {
-			$ids = array_merge( $ids, array_map( 'intval', $matches[ 1 ] ) );
+			$ids = array_merge( $ids, array_map( 'intval', $matches[1] ) );
 		}
 
 		// Block editor: wp:gallery inner images — {"id":{id}} inside gallery blocks.
 		if ( preg_match_all( '/"id"\s*:\s*(\d+)/', $content, $matches ) ) {
 			// Filter to only valid attachment IDs (avoid false positives from other {"id":...} patterns).
-			foreach ( $matches[ 1 ] as $potential_id ) {
+			foreach ( $matches[1] as $potential_id ) {
 				$potential_id = (int) $potential_id;
 				if ( $potential_id > 0 && 'attachment' === get_post_type( $potential_id ) ) {
 					$ids[] = $potential_id;
@@ -366,12 +367,12 @@ class ReferenceIndex {
 
 		// Classic editor: ?attachment_id={id}.
 		if ( preg_match_all( '/\?attachment_id=(\d+)/', $content, $matches ) ) {
-			$ids = array_merge( $ids, array_map( 'intval', $matches[ 1 ] ) );
+			$ids = array_merge( $ids, array_map( 'intval', $matches[1] ) );
 		}
 
 		// URL-based references: resolve wp-content/uploads URLs to attachment IDs.
 		if ( preg_match_all( '#(?:https?:)?//[^"\'>\s]+/wp-content/uploads/[^"\'>\s]+#', $content, $matches ) ) {
-			foreach ( $matches[ 0 ] as $url ) {
+			foreach ( $matches[0] as $url ) {
 				// Remove size suffixes like -300x200 to find the original.
 				$clean_url     = preg_replace( '/-\d+x\d+(?=\.\w+$)/', '', $url );
 				$attachment_id = attachment_url_to_postid( $clean_url );
@@ -397,14 +398,14 @@ class ReferenceIndex {
 		// Common patterns in page builder data.
 		// Elementor: "id":"123" or "image":{"id":"123"}.
 		if ( preg_match_all( '/"(?:id|image_id|attach_id|attachment_id)"\s*:\s*"?(\d+)"?/', $meta_value, $matches ) ) {
-			$ids = array_merge( $ids, array_map( 'intval', $matches[ 1 ] ) );
+			$ids = array_merge( $ids, array_map( 'intval', $matches[1] ) );
 		}
 
 		// URL-based references in meta.
 		if ( preg_match_all( '#wp-content/uploads/[^"\'>\s\\\\]+#', $meta_value, $matches ) ) {
-			foreach ( $matches[ 0 ] as $path ) {
+			foreach ( $matches[0] as $path ) {
 				$upload_dir = wp_get_upload_dir();
-				$url        = $upload_dir[ 'baseurl' ] . '/' . ltrim( $path, '/' );
+				$url        = $upload_dir['baseurl'] . '/' . ltrim( $path, '/' );
 				$clean_url  = preg_replace( '/-\d+x\d+(?=\.\w+$)/', '', $url );
 
 				$attachment_id = attachment_url_to_postid( $clean_url );
@@ -424,7 +425,7 @@ class ReferenceIndex {
 	 */
 	private function get_meta_keys_to_scan(): array {
 		$settings   = get_option( 'vmfa_media_cleanup_settings', array() );
-		$extra_keys = $settings[ 'extra_meta_keys' ] ?? array();
+		$extra_keys = $settings['extra_meta_keys'] ?? array();
 
 		$meta_keys = array_merge( self::PAGE_BUILDER_META_KEYS, $extra_keys );
 
@@ -461,12 +462,12 @@ class ReferenceIndex {
 
 		foreach ( $posts as $post ) {
 			foreach ( $sources as $source ) {
-				if ( ! isset( $source[ 'callback' ] ) || ! is_callable( $source[ 'callback' ] ) ) {
+				if ( ! isset( $source['callback'] ) || ! is_callable( $source['callback'] ) ) {
 					continue;
 				}
 
-				$source_type    = $source[ 'type' ] ?? 'custom';
-				$attachment_ids = call_user_func( $source[ 'callback' ], $post->ID );
+				$source_type    = $source['type'] ?? 'custom';
+				$attachment_ids = call_user_func( $source['callback'], $post->ID );
 
 				if ( ! is_array( $attachment_ids ) ) {
 					continue;
@@ -498,10 +499,9 @@ class ReferenceIndex {
 		$post_statuses = array( 'publish', 'draft', 'private', 'pending' );
 		$status_ph     = implode( ', ', array_fill( 0, count( $post_statuses ), '%s' ) );
 
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare
-		$count = $wpdb->get_var(
+		$count = $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live count used for scan progress.
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ($placeholders) AND post_status IN ($status_ph)",
+				"SELECT COUNT(*) FROM {$wpdb->posts} WHERE post_type IN ($placeholders) AND post_status IN ($status_ph)", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Placeholders are generated %s lists.
 				...array_values( array_merge( $post_types, $post_statuses ) )
 			)
 		);

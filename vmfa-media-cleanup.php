@@ -55,7 +55,7 @@ function init(): void {
 	}
 
 	// Update checker via GitHub releases.
-	if ( ! class_exists( \Soderlind\WordPress\GitHubUpdater::class) ) {
+	if ( ! class_exists( \Soderlind\WordPress\GitHubUpdater::class ) ) {
 		require_once __DIR__ . '/class-github-updater.php';
 	}
 	\Soderlind\WordPress\GitHubUpdater::init(

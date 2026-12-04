@@ -1,7 +1,5 @@
 /**
  * Hook: useSettings — Fetches and manages plugin settings.
- *
- * @package VmfaMediaCleanup
  */
 
 import { useState, useCallback, useEffect } from '@wordpress/element';

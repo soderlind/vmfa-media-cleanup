@@ -1,7 +1,5 @@
 /**
  * VMFA Media Cleanup — React entry point.
- *
- * @package VmfaMediaCleanup
  */
 
 import { createRoot, StrictMode } from '@wordpress/element';

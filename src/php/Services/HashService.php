@@ -121,7 +121,7 @@ class HashService {
 	 */
 	private function get_algorithm(): string {
 		$settings  = get_option( 'vmfa_media_cleanup_settings', array() );
-		$algorithm = $settings[ 'hash_algorithm' ] ?? 'sha256';
+		$algorithm = $settings['hash_algorithm'] ?? 'sha256';
 
 		/**
 		 * Filter the hash algorithm used for duplicate detection.

@@ -125,7 +125,7 @@ class ScanService {
 
 		$progress = $this->get_progress();
 
-		if ( 'running' === $progress[ 'status' ] ) {
+		if ( 'running' === $progress['status'] ) {
 			return false; // Already running.
 		}
 
@@ -160,7 +160,12 @@ class ScanService {
 		as_schedule_single_action(
 			time(),
 			self::ACTION_BUILD_INDEX,
-			array( array( 'offset' => 0, 'batch_size' => $batch_size ) ),
+			array(
+				array(
+					'offset'     => 0,
+					'batch_size' => $batch_size,
+				),
+			),
 			'vmfa-media-cleanup'
 		);
 
@@ -174,14 +179,14 @@ class ScanService {
 	 * @return void
 	 */
 	public function handle_build_index_batch( array $args ): void {
-		$offset     = $args[ 'offset' ] ?? 0;
-		$batch_size = $args[ 'batch_size' ] ?? $this->get_batch_size();
+		$offset     = $args['offset'] ?? 0;
+		$batch_size = $args['batch_size'] ?? $this->get_batch_size();
 
 		$processed = $this->reference_index->build_index_batch( $offset, $batch_size );
 
 		// Update progress.
 		$progress               = $this->get_progress();
-		$progress[ 'processed' ] += $processed;
+		$progress['processed'] += $processed;
 		$this->update_progress( $progress );
 
 		if ( $processed >= $batch_size ) {
@@ -189,18 +194,28 @@ class ScanService {
 			as_schedule_single_action(
 				time(),
 				self::ACTION_BUILD_INDEX,
-				array( array( 'offset' => $offset + $batch_size, 'batch_size' => $batch_size ) ),
+				array(
+					array(
+						'offset'     => $offset + $batch_size,
+						'batch_size' => $batch_size,
+					),
+				),
 				'vmfa-media-cleanup'
 			);
 		} else {
 			// Indexing complete — move to hashing phase.
-			$progress[ 'phase' ] = 'hashing';
+			$progress['phase'] = 'hashing';
 			$this->update_progress( $progress );
 
 			as_schedule_single_action(
 				time(),
 				self::ACTION_HASH_BATCH,
-				array( array( 'offset' => 0, 'batch_size' => $batch_size ) ),
+				array(
+					array(
+						'offset'     => 0,
+						'batch_size' => $batch_size,
+					),
+				),
 				'vmfa-media-cleanup'
 			);
 		}
@@ -213,21 +228,26 @@ class ScanService {
 	 * @return void
 	 */
 	public function handle_hash_batch( array $args ): void {
-		$offset     = $args[ 'offset' ] ?? 0;
-		$batch_size = $args[ 'batch_size' ] ?? $this->get_batch_size();
+		$offset     = $args['offset'] ?? 0;
+		$batch_size = $args['batch_size'] ?? $this->get_batch_size();
 		$progress   = $this->get_progress();
-		$types      = $progress[ 'types' ] ?? array( 'unused', 'duplicate', 'oversized' );
+		$types      = $progress['types'] ?? array( 'unused', 'duplicate', 'oversized' );
 
 		// Only hash if duplicate detection is requested.
 		if ( ! in_array( 'duplicate', $types, true ) ) {
 			// Skip hashing, go directly to detectors.
-			$progress[ 'phase' ] = 'detecting';
+			$progress['phase'] = 'detecting';
 			$this->update_progress( $progress );
 
 			as_schedule_single_action(
 				time(),
 				self::ACTION_RUN_DETECTORS,
-				array( array( 'offset' => 0, 'batch_size' => $batch_size ) ),
+				array(
+					array(
+						'offset'     => 0,
+						'batch_size' => $batch_size,
+					),
+				),
 				'vmfa-media-cleanup'
 			);
 			return;
@@ -237,13 +257,18 @@ class ScanService {
 
 		if ( empty( $attachment_ids ) ) {
 			// Hashing complete — move to detection phase.
-			$progress[ 'phase' ] = 'detecting';
+			$progress['phase'] = 'detecting';
 			$this->update_progress( $progress );
 
 			as_schedule_single_action(
 				time(),
 				self::ACTION_RUN_DETECTORS,
-				array( array( 'offset' => 0, 'batch_size' => $batch_size ) ),
+				array(
+					array(
+						'offset'     => 0,
+						'batch_size' => $batch_size,
+					),
+				),
 				'vmfa-media-cleanup'
 			);
 			return;
@@ -251,14 +276,19 @@ class ScanService {
 
 		$this->hash_service->hash_batch( $attachment_ids );
 
-		$progress[ 'processed' ] += count( $attachment_ids );
+		$progress['processed'] += count( $attachment_ids );
 		$this->update_progress( $progress );
 
 		// Schedule next hash batch.
 		as_schedule_single_action(
 			time(),
 			self::ACTION_HASH_BATCH,
-			array( array( 'offset' => $offset + $batch_size, 'batch_size' => $batch_size ) ),
+			array(
+				array(
+					'offset'     => $offset + $batch_size,
+					'batch_size' => $batch_size,
+				),
+			),
 			'vmfa-media-cleanup'
 		);
 	}
@@ -270,8 +300,8 @@ class ScanService {
 	 * @return void
 	 */
 	public function handle_run_detectors( array $args ): void {
-		$offset     = $args[ 'offset' ] ?? 0;
-		$batch_size = $args[ 'batch_size' ] ?? $this->get_batch_size();
+		$offset     = $args['offset'] ?? 0;
+		$batch_size = $args['batch_size'] ?? $this->get_batch_size();
 
 		$attachment_ids = $this->get_attachment_ids_batch( $offset, $batch_size );
 
@@ -287,44 +317,49 @@ class ScanService {
 		}
 
 		$progress = $this->get_progress();
-		$types    = $progress[ 'types' ] ?? array( 'unused', 'duplicate', 'oversized' );
+		$types    = $progress['types'] ?? array( 'unused', 'duplicate', 'oversized' );
 		$results  = get_option( self::RESULTS_OPTION, array() );
 
 		// Run applicable detectors.
 		if ( in_array( 'unused', $types, true ) ) {
 			$unused_results = $this->unused_detector->detect( $attachment_ids );
-			if ( ! isset( $results[ 'unused' ] ) ) {
-				$results[ 'unused' ] = array();
+			if ( ! isset( $results['unused'] ) ) {
+				$results['unused'] = array();
 			}
-			$results[ 'unused' ] = array_replace( $results[ 'unused' ], $unused_results );
+			$results['unused'] = array_replace( $results['unused'], $unused_results );
 		}
 
 		if ( in_array( 'duplicate', $types, true ) ) {
 			$duplicate_results = $this->duplicate_detector->detect( $attachment_ids );
-			if ( ! isset( $results[ 'duplicate' ] ) ) {
-				$results[ 'duplicate' ] = array();
+			if ( ! isset( $results['duplicate'] ) ) {
+				$results['duplicate'] = array();
 			}
-			$results[ 'duplicate' ] = array_replace( $results[ 'duplicate' ], $duplicate_results );
+			$results['duplicate'] = array_replace( $results['duplicate'], $duplicate_results );
 		}
 
 		if ( in_array( 'oversized', $types, true ) ) {
 			$oversized_results = $this->oversized_detector->detect( $attachment_ids );
-			if ( ! isset( $results[ 'oversized' ] ) ) {
-				$results[ 'oversized' ] = array();
+			if ( ! isset( $results['oversized'] ) ) {
+				$results['oversized'] = array();
 			}
-			$results[ 'oversized' ] = array_replace( $results[ 'oversized' ], $oversized_results );
+			$results['oversized'] = array_replace( $results['oversized'], $oversized_results );
 		}
 
 		update_option( self::RESULTS_OPTION, $results, false );
 
-		$progress[ 'processed' ] += count( $attachment_ids );
+		$progress['processed'] += count( $attachment_ids );
 		$this->update_progress( $progress );
 
 		// Schedule next detection batch.
 		as_schedule_single_action(
 			time(),
 			self::ACTION_RUN_DETECTORS,
-			array( array( 'offset' => $offset + $batch_size, 'batch_size' => $batch_size ) ),
+			array(
+				array(
+					'offset'     => $offset + $batch_size,
+					'batch_size' => $batch_size,
+				),
+			),
 			'vmfa-media-cleanup'
 		);
 	}
@@ -338,9 +373,9 @@ class ScanService {
 		$progress = $this->get_progress();
 		$results  = get_option( self::RESULTS_OPTION, array() );
 
-		$progress[ 'status' ]       = 'complete';
-		$progress[ 'phase' ]        = 'done';
-		$progress[ 'completed_at' ] = current_time( 'mysql', true );
+		$progress['status']       = 'complete';
+		$progress['phase']        = 'done';
+		$progress['completed_at'] = current_time( 'mysql', true );
 
 		$this->update_progress( $progress );
 
@@ -447,23 +482,23 @@ class ScanService {
 
 		// Count flagged attachments.
 		global $wpdb;
-		$flagged_count = (int) $wpdb->get_var(
+		$flagged_count = (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live stats count; must not be cached.
 			"SELECT COUNT(DISTINCT post_id) FROM {$wpdb->postmeta} WHERE meta_key = '_vmfa_flagged_for_review'"
 		);
 
 		// Count duplicate groups (unique hashes).
 		$duplicate_groups = 0;
-		if ( ! empty( $results[ 'duplicate' ] ) ) {
-			$hashes           = array_unique( array_column( $results[ 'duplicate' ], 'hash' ) );
+		if ( ! empty( $results['duplicate'] ) ) {
+			$hashes           = array_unique( array_column( $results['duplicate'], 'hash' ) );
 			$duplicate_groups = count( $hashes );
 		}
 
 		return array(
 			'total_media'      => (int) wp_count_posts( 'attachment' )->inherit,
-			'unused_count'     => count( $results[ 'unused' ] ?? array() ),
-			'duplicate_count'  => count( $results[ 'duplicate' ] ?? array() ),
+			'unused_count'     => count( $results['unused'] ?? array() ),
+			'duplicate_count'  => count( $results['duplicate'] ?? array() ),
 			'duplicate_groups' => $duplicate_groups,
-			'oversized_count'  => count( $results[ 'oversized' ] ?? array() ),
+			'oversized_count'  => count( $results['oversized'] ?? array() ),
 			'flagged_count'    => $flagged_count,
 		);
 	}
@@ -485,7 +520,7 @@ class ScanService {
 	 */
 	private function get_batch_size(): int {
 		$settings   = get_option( 'vmfa_media_cleanup_settings', array() );
-		$batch_size = $settings[ 'scan_batch_size' ] ?? 200;
+		$batch_size = $settings['scan_batch_size'] ?? 200;
 
 		/**
 		 * Filter the scan batch size.

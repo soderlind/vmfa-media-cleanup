@@ -111,8 +111,8 @@ class UnusedDetector implements DetectorInterface {
 				'file_size'     => $file_path && file_exists( $file_path ) ? wp_filesize( $file_path ) : 0,
 				'upload_date'   => $attachment->post_date,
 				'thumbnail_url' => wp_get_attachment_image_url( $attachment_id, 'thumbnail' ) ?: '',
-				'width'         => $metadata[ 'width' ] ?? 0,
-				'height'        => $metadata[ 'height' ] ?? 0,
+				'width'         => $metadata['width'] ?? 0,
+				'height'        => $metadata['height'] ?? 0,
 			);
 		}
 

@@ -29,25 +29,78 @@ use VmfaMediaCleanup\Services\HashService;
  */
 final class Plugin extends AbstractPlugin {
 
-	private ?ReferenceIndex $reference_index     = null;
-	private ?HashService $hash_service           = null;
-	private ?ScanService $scan_service           = null;
-	private ?UnusedDetector $unused_detector     = null;
-	private ?DuplicateDetector $duplicate_detector = null;
-	private ?OversizedDetector $oversized_detector = null;
-	private ?SettingsTab $settings_tab           = null;
+	/**
+	 * Reference index service.
+	 *
+	 * @var ReferenceIndex|null
+	 */
+	private ?ReferenceIndex $reference_index = null;
 
-	/** @inheritDoc */
+	/**
+	 * Hash service.
+	 *
+	 * @var HashService|null
+	 */
+	private ?HashService $hash_service = null;
+
+	/**
+	 * Scan service.
+	 *
+	 * @var ScanService|null
+	 */
+	private ?ScanService $scan_service = null;
+
+	/**
+	 * Unused media detector.
+	 *
+	 * @var UnusedDetector|null
+	 */
+	private ?UnusedDetector $unused_detector = null;
+
+	/**
+	 * Duplicate media detector.
+	 *
+	 * @var DuplicateDetector|null
+	 */
+	private ?DuplicateDetector $duplicate_detector = null;
+
+	/**
+	 * Oversized media detector.
+	 *
+	 * @var OversizedDetector|null
+	 */
+	private ?OversizedDetector $oversized_detector = null;
+
+	/**
+	 * Settings tab handler.
+	 *
+	 * @var SettingsTab|null
+	 */
+	private ?SettingsTab $settings_tab = null;
+
+	/**
+	 * Get the plugin text domain.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_text_domain(): string {
 		return 'vmfa-media-cleanup';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the main plugin file path.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_plugin_file(): string {
 		return VMFA_MEDIA_CLEANUP_FILE;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Initialize plugin services.
+	 *
+	 * @inheritDoc
+	 */
 	protected function init_services(): void {
 		$this->hash_service       = new HashService();
 		$this->reference_index    = new ReferenceIndex();
@@ -61,10 +114,14 @@ final class Plugin extends AbstractPlugin {
 			$this->duplicate_detector,
 			$this->oversized_detector
 		);
-		$this->settings_tab = new SettingsTab();
+		$this->settings_tab       = new SettingsTab();
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Register WordPress hooks.
+	 *
+	 * @inheritDoc
+	 */
 	protected function init_hooks(): void {
 		// Admin hooks.
 		if ( is_admin() ) {
@@ -84,7 +141,11 @@ final class Plugin extends AbstractPlugin {
 		$this->scan_service->register_hooks();
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Register WP-CLI commands.
+	 *
+	 * @inheritDoc
+	 */
 	protected function init_cli(): void {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
 			\WP_CLI::add_command( 'vmfa-cleanup', CLI\Commands::class );
@@ -130,14 +191,29 @@ final class Plugin extends AbstractPlugin {
 		return wp_parse_args( $settings, $defaults );
 	}
 
+	/**
+	 * Get the scan service.
+	 *
+	 * @return ScanService
+	 */
 	public function get_scan_service(): ScanService {
 		return $this->scan_service;
 	}
 
+	/**
+	 * Get the reference index service.
+	 *
+	 * @return ReferenceIndex
+	 */
 	public function get_reference_index(): ReferenceIndex {
 		return $this->reference_index;
 	}
 
+	/**
+	 * Get the hash service.
+	 *
+	 * @return HashService
+	 */
 	public function get_hash_service(): HashService {
 		return $this->hash_service;
 	}
