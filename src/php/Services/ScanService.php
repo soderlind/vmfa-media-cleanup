@@ -17,7 +17,6 @@ defined( 'ABSPATH' ) || exit;
 use VmfaMediaCleanup\Detectors\UnusedDetector;
 use VmfaMediaCleanup\Detectors\DuplicateDetector;
 use VmfaMediaCleanup\Detectors\OversizedDetector;
-use VmfaMediaCleanup\Plugin;
 
 /**
  * Orchestrates media library scanning via Action Scheduler.
@@ -119,7 +118,7 @@ class ScanService {
 	 * @return bool True if scan was started.
 	 */
 	public function start_scan( array $types = array() ): bool {
-		if ( ! Plugin::maybe_load_action_scheduler() ) {
+		if ( ! function_exists( 'as_schedule_single_action' ) ) {
 			return false;
 		}
 
