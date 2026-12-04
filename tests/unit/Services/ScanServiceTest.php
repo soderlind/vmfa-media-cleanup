@@ -124,6 +124,34 @@ it( 'get_results filters by type', function () {
 	expect( $result )->not->toHaveKey( 'duplicate' );
 } );
 
+it( 'start_scan schedules the first index batch', function () {
+	Functions\expect( 'get_option' )
+		->andReturnUsing( function ( $name, $default = false ) {
+			return $default;
+		} );
+	Functions\expect( 'wp_parse_args' )
+		->andReturnUsing( function ( $args, $defaults ) {
+			return array_merge( $defaults, $args );
+		} );
+	Functions\expect( 'delete_option' )->andReturn( true );
+	Functions\expect( 'wp_count_posts' )->andReturn( (object) array( 'inherit' => 3 ) );
+	Functions\expect( 'current_time' )->andReturn( '2026-01-01 00:00:00' );
+	Functions\expect( 'update_option' )->andReturn( true );
+
+	$this->reference_index->shouldReceive( 'get_total_posts' )->andReturn( 5 );
+	$this->reference_index->shouldReceive( 'clear' )->once();
+	$this->reference_index->shouldReceive( 'build_global_references' )->once();
+
+	Functions\expect( 'as_schedule_single_action' )
+		->once()
+		->andReturnUsing( function ( $time, $hook ) {
+			expect( $hook )->toBe( 'vmfa_cleanup_build_index_batch' );
+			return 1;
+		} );
+
+	expect( $this->service->start_scan() )->toBeTrue();
+} );
+
 it( 'cancel_scan unschedules all actions', function () {
 	Functions\expect( 'as_unschedule_all_actions' )
 		->with( 'vmfa_cleanup_build_index_batch' )
