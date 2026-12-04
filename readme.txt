@@ -2,7 +2,7 @@
 Contributors: PerS
 Tags: media, cleanup, unused, duplicates, virtual-media-folders
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 Stable tag: 1.4.0
 License: GPLv2 or later
