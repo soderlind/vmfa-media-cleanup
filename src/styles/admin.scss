@@ -437,6 +437,7 @@ $vmfa-thumb-size: 48px;
 		overflow: hidden;
 		background: $vmfa-bg-light;
 
+		/* stylelint-disable-next-line no-descending-specificity -- other block */
 		img {
 			width: 100%;
 			height: 100%;
@@ -455,6 +456,7 @@ $vmfa-thumb-size: 48px;
 		gap: 8px;
 		font-size: 13px;
 
+		/* stylelint-disable-next-line no-descending-specificity -- other block */
 		a {
 			color: $vmfa-primary;
 			text-decoration: none;
@@ -603,10 +605,12 @@ $vmfa-thumb-size: 48px;
 			}
 		}
 
+		/* stylelint-disable-next-line no-descending-specificity -- override */
 		input[type="number"] {
 			max-width: 100px;
 		}
 
+		/* stylelint-disable-next-line no-descending-specificity -- override */
 		select {
 			max-width: 100%;
 			appearance: auto;
