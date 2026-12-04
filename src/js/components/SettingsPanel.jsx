@@ -1,7 +1,7 @@
 /**
  * SettingsPanel — Plugin settings UI.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';
@@ -32,7 +32,7 @@ function mbToBytes( mb ) {
 /**
  * Settings panel component.
  *
- * @return {JSX.Element} Settings UI.
+ * @return {Element} Settings UI.
  */
 export function SettingsPanel() {
 	const {
@@ -92,7 +92,10 @@ export function SettingsPanel() {
 						{ __( 'Oversized Thresholds', 'vmfa-media-cleanup' ) }
 					</h3>
 					<p className="vmfa-cleanup-settings__description">
-						{ __( 'Files exceeding these sizes will be flagged as oversized.', 'vmfa-media-cleanup' ) }
+						{ __(
+							'Files exceeding these sizes will be flagged as oversized.',
+							'vmfa-media-cleanup'
+						) }
 					</p>
 
 					<div className="vmfa-cleanup-settings__grid">
@@ -104,9 +107,14 @@ export function SettingsPanel() {
 								id="vmfa-threshold-image"
 								type="number"
 								min="1"
-								value={ bytesToMB( settings.oversized_threshold_image ) }
+								value={ bytesToMB(
+									settings.oversized_threshold_image
+								) }
 								onChange={ ( e ) =>
-									updateField( 'oversized_threshold_image', mbToBytes( e.target.value ) )
+									updateField(
+										'oversized_threshold_image',
+										mbToBytes( e.target.value )
+									)
 								}
 							/>
 						</div>
@@ -119,9 +127,14 @@ export function SettingsPanel() {
 								id="vmfa-threshold-video"
 								type="number"
 								min="1"
-								value={ bytesToMB( settings.oversized_threshold_video ) }
+								value={ bytesToMB(
+									settings.oversized_threshold_video
+								) }
 								onChange={ ( e ) =>
-									updateField( 'oversized_threshold_video', mbToBytes( e.target.value ) )
+									updateField(
+										'oversized_threshold_video',
+										mbToBytes( e.target.value )
+									)
 								}
 							/>
 						</div>
@@ -134,9 +147,14 @@ export function SettingsPanel() {
 								id="vmfa-threshold-audio"
 								type="number"
 								min="1"
-								value={ bytesToMB( settings.oversized_threshold_audio ) }
+								value={ bytesToMB(
+									settings.oversized_threshold_audio
+								) }
 								onChange={ ( e ) =>
-									updateField( 'oversized_threshold_audio', mbToBytes( e.target.value ) )
+									updateField(
+										'oversized_threshold_audio',
+										mbToBytes( e.target.value )
+									)
 								}
 							/>
 						</div>
@@ -149,9 +167,14 @@ export function SettingsPanel() {
 								id="vmfa-threshold-document"
 								type="number"
 								min="1"
-								value={ bytesToMB( settings.oversized_threshold_document ) }
+								value={ bytesToMB(
+									settings.oversized_threshold_document
+								) }
 								onChange={ ( e ) =>
-									updateField( 'oversized_threshold_document', mbToBytes( e.target.value ) )
+									updateField(
+										'oversized_threshold_document',
+										mbToBytes( e.target.value )
+									)
 								}
 							/>
 						</div>
@@ -170,16 +193,30 @@ export function SettingsPanel() {
 						<select
 							id="vmfa-scan-depth"
 							value={ settings.content_scan_depth }
-							onChange={ ( e ) => updateField( 'content_scan_depth', e.target.value ) }
+							onChange={ ( e ) =>
+								updateField(
+									'content_scan_depth',
+									e.target.value
+								)
+							}
 						>
 							<option value="full">
-								{ __( 'Full (post content + featured images)', 'vmfa-media-cleanup' ) }
+								{ __(
+									'Full (post content + featured images)',
+									'vmfa-media-cleanup'
+								) }
 							</option>
 							<option value="featured_only">
-								{ __( 'Featured images only', 'vmfa-media-cleanup' ) }
+								{ __(
+									'Featured images only',
+									'vmfa-media-cleanup'
+								) }
 							</option>
 							<option value="none">
-								{ __( 'None (skip content scanning)', 'vmfa-media-cleanup' ) }
+								{ __(
+									'None (skip content scanning)',
+									'vmfa-media-cleanup'
+								) }
 							</option>
 						</select>
 					</div>
@@ -195,7 +232,10 @@ export function SettingsPanel() {
 							max="500"
 							value={ settings.scan_batch_size }
 							onChange={ ( e ) =>
-								updateField( 'scan_batch_size', parseInt( e.target.value, 10 ) || 100 )
+								updateField(
+									'scan_batch_size',
+									parseInt( e.target.value, 10 ) || 100
+								)
 							}
 						/>
 					</div>
@@ -207,10 +247,16 @@ export function SettingsPanel() {
 								type="checkbox"
 								checked={ settings.auto_scan_on_upload }
 								onChange={ ( e ) =>
-									updateField( 'auto_scan_on_upload', e.target.checked )
+									updateField(
+										'auto_scan_on_upload',
+										e.target.checked
+									)
 								}
 							/>
-							{ __( 'Automatically scan new uploads', 'vmfa-media-cleanup' ) }
+							{ __(
+								'Automatically scan new uploads',
+								'vmfa-media-cleanup'
+							) }
 						</label>
 					</div>
 				</div>
@@ -222,14 +268,20 @@ export function SettingsPanel() {
 
 					<div className="vmfa-cleanup-settings__field">
 						<label htmlFor="vmfa-archive-folder">
-							{ __( 'Archive folder name', 'vmfa-media-cleanup' ) }
+							{ __(
+								'Archive folder name',
+								'vmfa-media-cleanup'
+							) }
 						</label>
 						<input
 							id="vmfa-archive-folder"
 							type="text"
 							value={ settings.archive_folder_name }
 							onChange={ ( e ) =>
-								updateField( 'archive_folder_name', e.target.value )
+								updateField(
+									'archive_folder_name',
+									e.target.value
+								)
 							}
 						/>
 					</div>
@@ -244,8 +296,7 @@ export function SettingsPanel() {
 					>
 						{ saving
 							? __( 'Saving…', 'vmfa-media-cleanup' )
-							: __( 'Save Settings', 'vmfa-media-cleanup' )
-						}
+							: __( 'Save Settings', 'vmfa-media-cleanup' ) }
 					</Button>
 				</div>
 			</form>

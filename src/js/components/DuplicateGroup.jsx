@@ -1,13 +1,13 @@
 /**
  * DuplicateGroup — Grouped display of duplicate media items.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';
 import { useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
-import { starFilled, starEmpty, trash, info } from '@wordpress/icons';
+import { starFilled, starEmpty, trash } from '@wordpress/icons';
 import { ConfirmModal } from './ConfirmModal';
 
 /**
@@ -17,7 +17,9 @@ import { ConfirmModal } from './ConfirmModal';
  * @return {string} Formatted size.
  */
 function formatSize( bytes ) {
-	if ( ! bytes ) return '—';
+	if ( ! bytes ) {
+		return '—';
+	}
 	const units = [ 'B', 'KB', 'MB', 'GB' ];
 	let i = 0;
 	let size = bytes;
@@ -34,13 +36,16 @@ function formatSize( bytes ) {
  * @param {Object}   props          Component props.
  * @param {Object}   props.group    Group data with hash, primary, members.
  * @param {Function} props.onAction Action callback.
- * @return {JSX.Element}            Duplicate group UI.
+ * @return {Element}            Duplicate group UI.
  */
 export function DuplicateGroup( { group, onAction } ) {
 	const [ confirmTrash, setConfirmTrash ] = useState( null );
 	const getId = ( m ) => m.id ?? m.attachment_id;
 	const groupIds = group.members.map( getId );
-	const primaryId = group.primary ?? group.members.find( ( m ) => m.is_primary )?.attachment_id ?? groupIds[ 0 ];
+	const primaryId =
+		group.primary ??
+		group.members.find( ( m ) => m.is_primary )?.attachment_id ??
+		groupIds[ 0 ];
 
 	const handleSetPrimary = async ( id ) => {
 		try {
@@ -54,8 +59,9 @@ export function DuplicateGroup( { group, onAction } ) {
 	};
 
 	const handleTrashNonPrimary = () => {
-		const nonPrimary = group.members
-			.filter( ( m ) => getId( m ) !== primaryId );
+		const nonPrimary = group.members.filter(
+			( m ) => getId( m ) !== primaryId
+		);
 		const ids = nonPrimary.map( getId );
 
 		if ( ids.length === 0 ) {
@@ -125,20 +131,26 @@ export function DuplicateGroup( { group, onAction } ) {
 							<div className="vmfa-cleanup-dup-member__info">
 								<div className="vmfa-cleanup-dup-member__title">
 									<a
-											href={ `${ window.vmfaMediaCleanup?.adminUrl || '/wp-admin/' }post.php?post=${ memberId }&action=edit` }
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											{ member.title || `#${ memberId }` }
+										href={ `${ window.vmfaMediaCleanup?.adminUrl || '/wp-admin/' }post.php?post=${ memberId }&action=edit` }
+										target="_blank"
+										rel="noopener noreferrer"
+									>
+										{ member.title || `#${ memberId }` }
 									</a>
 									{ isPrimary && (
 										<span className="vmfa-cleanup-dup-member__badge">
-											{ __( 'Primary', 'vmfa-media-cleanup' ) }
+											{ __(
+												'Primary',
+												'vmfa-media-cleanup'
+											) }
 										</span>
 									) }
 									{ isTrashed && (
 										<span className="vmfa-cleanup-dup-member__badge vmfa-cleanup-dup-member__badge--trashed">
-											{ __( 'Trashed', 'vmfa-media-cleanup' ) }
+											{ __(
+												'Trashed',
+												'vmfa-media-cleanup'
+											) }
 										</span>
 									) }
 								</div>
@@ -150,26 +162,39 @@ export function DuplicateGroup( { group, onAction } ) {
 									) }
 									{ member.upload_date && (
 										<span>{ member.upload_date }</span>
-										) }									{ ( member.reference_count ?? 0 ) > 0 && (() => {
-									/* translators: %d: number of posts referencing this media */
-									const usedIn = __( 'Used in %d post(s)', 'vmfa-media-cleanup' ).replace( '%d', member.reference_count );
-									return (
-										<span className="vmfa-cleanup-dup-member__refs">
-											{ usedIn }
-										</span>
-									);
-								})() }								</div>
+									) }{ ' ' }
+									{ ( member.reference_count ?? 0 ) > 0 &&
+										( () => {
+											/* translators: %d: number of posts referencing this media */
+											const usedIn = __(
+												'Used in %d post(s)',
+												'vmfa-media-cleanup'
+											).replace(
+												'%d',
+												member.reference_count
+											);
+											return (
+												<span className="vmfa-cleanup-dup-member__refs">
+													{ usedIn }
+												</span>
+											);
+										} )() }{ ' ' }
+								</div>
 							</div>
 
 							<div className="vmfa-cleanup-dup-member__actions">
 								<Button
-									icon={
-										isPrimary ? starFilled : starEmpty
-									}
+									icon={ isPrimary ? starFilled : starEmpty }
 									label={
 										isPrimary
-											? __( 'Primary copy', 'vmfa-media-cleanup' )
-											: __( 'Set as primary', 'vmfa-media-cleanup' )
+											? __(
+													'Primary copy',
+													'vmfa-media-cleanup'
+												)
+											: __(
+													'Set as primary',
+													'vmfa-media-cleanup'
+												)
 									}
 									size="small"
 									disabled={ isPrimary }

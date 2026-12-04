@@ -1,7 +1,7 @@
 /**
  * ResultsPanel — Display scan results with filters and bulk actions.
  *
- * @package VmfaMediaCleanup
+ * @package
  */
 
 import { __ } from '@wordpress/i18n';
@@ -15,7 +15,7 @@ import { BulkActionBar } from './BulkActionBar';
  *
  * @param {Object} props         Component props.
  * @param {Object} props.results Results state from useResults hook.
- * @return {JSX.Element}         Results UI.
+ * @return {Element}         Results UI.
  */
 export function ResultsPanel( { results } ) {
 	const {
@@ -29,7 +29,6 @@ export function ResultsPanel( { results } ) {
 		selected,
 		duplicateGroups,
 		setPage,
-		setType,
 		performAction,
 		toggleSelected,
 		selectAll,
@@ -58,16 +57,17 @@ export function ResultsPanel( { results } ) {
 			) }
 
 			{ error && (
-				<div className="vmfa-cleanup-results__error">
-					{ error }
-				</div>
+				<div className="vmfa-cleanup-results__error">{ error }</div>
 			) }
 
 			{ ! loading && ! error && type === 'duplicate' && (
 				<div className="vmfa-cleanup-results__groups">
 					{ duplicateGroups.length === 0 ? (
 						<p className="vmfa-cleanup-results__empty">
-							{ __( 'No duplicate groups found.', 'vmfa-media-cleanup' ) }
+							{ __(
+								'No duplicate groups found.',
+								'vmfa-media-cleanup'
+							) }
 						</p>
 					) : (
 						duplicateGroups.map( ( group ) => (
@@ -90,8 +90,12 @@ export function ResultsPanel( { results } ) {
 					) : (
 						<div className="vmfa-cleanup-results__list">
 							<div className="vmfa-cleanup-results__list-header">
-								<label className="vmfa-cleanup-results__select-all">
+								<label
+									className="vmfa-cleanup-results__select-all"
+									htmlFor="vmfa-cleanup-select-all"
+								>
 									<input
+										id="vmfa-cleanup-select-all"
 										type="checkbox"
 										checked={
 											selected.length > 0 &&
