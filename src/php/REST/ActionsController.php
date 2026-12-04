@@ -492,7 +492,7 @@ class ActionsController extends WP_REST_Controller {
 	 */
 	private function get_or_create_archive_folder() {
 		$settings    = get_option( 'vmfa_media_cleanup_settings', array() );
-		$folder_name = $settings[ 'archive_folder_name' ] ?? 'Archive';
+		$folder_name = $settings['archive_folder_name'] ?? 'Archive';
 
 		/**
 		 * Filter the archive folder name.
@@ -515,7 +515,7 @@ class ActionsController extends WP_REST_Controller {
 			return $result;
 		}
 
-		return $result[ 'term_id' ];
+		return $result['term_id'];
 	}
 
 	/**

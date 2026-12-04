@@ -75,8 +75,8 @@ class OversizedDetector implements DetectorInterface {
 				'over_by'       => $file_size - $threshold,
 				'upload_date'   => $attachment->post_date,
 				'thumbnail_url' => wp_get_attachment_image_url( $attachment_id, 'thumbnail' ) ?: '',
-				'width'         => $metadata[ 'width' ] ?? 0,
-				'height'        => $metadata[ 'height' ] ?? 0,
+				'width'         => $metadata['width'] ?? 0,
+				'height'        => $metadata['height'] ?? 0,
 			);
 		}
 
@@ -92,10 +92,10 @@ class OversizedDetector implements DetectorInterface {
 		$settings = get_option( 'vmfa_media_cleanup_settings', array() );
 
 		$thresholds = array(
-			'image'    => $settings[ 'oversized_threshold_image' ] ?? 2097152,
-			'video'    => $settings[ 'oversized_threshold_video' ] ?? 104857600,
-			'audio'    => $settings[ 'oversized_threshold_audio' ] ?? 20971520,
-			'document' => $settings[ 'oversized_threshold_document' ] ?? 10485760,
+			'image'    => $settings['oversized_threshold_image'] ?? 2097152,
+			'video'    => $settings['oversized_threshold_video'] ?? 104857600,
+			'audio'    => $settings['oversized_threshold_audio'] ?? 20971520,
+			'document' => $settings['oversized_threshold_document'] ?? 10485760,
 		);
 
 		/**
@@ -114,13 +114,13 @@ class OversizedDetector implements DetectorInterface {
 	 * @return int Threshold in bytes.
 	 */
 	private function get_threshold_for_mime( string $mime_type, array $thresholds ): int {
-		$type = explode( '/', $mime_type )[ 0 ] ?? '';
+		$type = explode( '/', $mime_type )[0] ?? '';
 
 		return match ( $type ) {
-			'image' => $thresholds[ 'image' ],
-			'video' => $thresholds[ 'video' ],
-			'audio' => $thresholds[ 'audio' ],
-			default => $thresholds[ 'document' ],
+			'image' => $thresholds['image'],
+			'video' => $thresholds['video'],
+			'audio' => $thresholds['audio'],
+			default => $thresholds['document'],
 		};
 	}
 }

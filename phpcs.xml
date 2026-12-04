@@ -22,6 +22,9 @@
 		<exclude name="Universal.Arrays.DisallowShortArraySyntax"/>
 		<!-- Allow short ternary -->
 		<exclude name="Universal.Operators.DisallowShortTernary"/>
+		<!-- PSR-4 autoloaded class files use PascalCase file names -->
+		<exclude name="WordPress.Files.FileName.NotHyphenatedLowercase"/>
+		<exclude name="WordPress.Files.FileName.InvalidClassFileName"/>
 	</rule>
 
 	<!-- WordPress VIP compatibility (non-VIP, but follow best practices) -->

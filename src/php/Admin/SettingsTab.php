@@ -19,47 +19,83 @@ use VmfaMediaCleanup\Plugin;
  */
 class SettingsTab extends AbstractSettingsTab {
 
-	/** @inheritDoc */
+	/**
+	 * Get the settings tab slug.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_tab_slug(): string {
 		return 'media-cleanup';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the settings tab label.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_tab_label(): string {
 		return __( 'Media Cleanup', 'vmfa-media-cleanup' );
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the plugin text domain.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_text_domain(): string {
 		return 'vmfa-media-cleanup';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the build directory path.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_build_path(): string {
 		return VMFA_MEDIA_CLEANUP_PATH . 'build/';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the build directory URL.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_build_url(): string {
 		return VMFA_MEDIA_CLEANUP_URL . 'build/';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the languages directory path.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_languages_path(): string {
 		return VMFA_MEDIA_CLEANUP_PATH . 'languages';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the plugin version.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_plugin_version(): string {
 		return VMFA_MEDIA_CLEANUP_VERSION;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the localized script object name.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_localized_name(): string {
 		return 'vmfaMediaCleanup';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the localized script data.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_localized_data(): array {
 		return array(
 			'restUrl'      => rest_url( 'vmfa-cleanup/v1/' ),
@@ -71,7 +107,11 @@ class SettingsTab extends AbstractSettingsTab {
 		);
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the settings tab definition.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_tab_definition(): array {
 		return array(
 			'title'    => $this->get_tab_label(),

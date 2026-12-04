@@ -110,8 +110,8 @@ class DuplicateDetector implements DetectorInterface {
 					'file_size'     => $file_path && file_exists( $file_path ) ? wp_filesize( $file_path ) : 0,
 					'upload_date'   => $attachment->post_date,
 					'thumbnail_url' => wp_get_attachment_image_url( $attachment_id, 'thumbnail' ) ?: '',
-					'width'         => $metadata[ 'width' ] ?? 0,
-					'height'        => $metadata[ 'height' ] ?? 0,
+					'width'         => $metadata['width'] ?? 0,
+					'height'        => $metadata['height'] ?? 0,
 					'hash'          => $hash,
 					'is_primary'    => $attachment_id === $primary_id,
 					'group_ids'     => $group_ids,
@@ -133,17 +133,17 @@ class DuplicateDetector implements DetectorInterface {
 		$groups = array();
 
 		foreach ( $results as $result ) {
-			$hash = $result[ 'hash' ];
+			$hash = $result['hash'];
 
 			if ( ! isset( $groups[ $hash ] ) ) {
 				$groups[ $hash ] = array(
 					'hash'    => $hash,
-					'count'   => $result[ 'group_count' ],
+					'count'   => $result['group_count'],
 					'members' => array(),
 				);
 			}
 
-			$groups[ $hash ][ 'members' ][] = $result;
+			$groups[ $hash ]['members'][] = $result;
 		}
 
 		return array_values( $groups );
@@ -168,8 +168,8 @@ class DuplicateDetector implements DetectorInterface {
 		}
 
 		// Default: oldest upload date.
-		$oldest_id   = $group_ids[ 0 ];
-		$oldest_date = get_post( $group_ids[ 0 ] )->post_date;
+		$oldest_id   = $group_ids[0];
+		$oldest_date = get_post( $group_ids[0] )->post_date;
 
 		foreach ( $group_ids as $id ) {
 			$post = get_post( $id );

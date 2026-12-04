@@ -192,25 +192,32 @@ class ResultsController extends WP_REST_Controller {
 		$items       = $all_results[ $type ] ?? array();
 
 		// Filter out deleted items and verify attachments still exist.
-		$items = array_filter( $items, function ( $item, $key ) {
-			$att_id = (int) ( $item[ 'attachment_id' ] ?? $item[ 'id' ] ?? $key );
-			if ( $att_id <= 0 ) {
-				return false;
-			}
-			// Clear cache and check if post exists.
-			clean_post_cache( $att_id );
-			$post = get_post( $att_id );
-			return $post && 'attachment' === $post->post_type;
-		}, ARRAY_FILTER_USE_BOTH );
+		$items = array_filter(
+			$items,
+			function ( $item, $key ) {
+				$att_id = (int) ( $item['attachment_id'] ?? $item['id'] ?? $key );
+				if ( $att_id <= 0 ) {
+					return false;
+				}
+				// Clear cache and check if post exists.
+				clean_post_cache( $att_id );
+				$post = get_post( $att_id );
+				return $post && 'attachment' === $post->post_type;
+			},
+			ARRAY_FILTER_USE_BOTH
+		);
 
 		// Sort.
-		usort( $items, function ( $a, $b ) use ( $orderby, $order ) {
-			$val_a = $a[ $orderby ] ?? '';
-			$val_b = $b[ $orderby ] ?? '';
+		usort(
+			$items,
+			function ( $a, $b ) use ( $orderby, $order ) {
+				$val_a = $a[ $orderby ] ?? '';
+				$val_b = $b[ $orderby ] ?? '';
 
-			$cmp = $val_a <=> $val_b;
-			return 'desc' === $order ? -$cmp : $cmp;
-		} );
+				$cmp = $val_a <=> $val_b;
+				return 'desc' === $order ? -$cmp : $cmp;
+			}
+		);
 
 		// Paginate.
 		$total = count( $items );
@@ -218,10 +225,10 @@ class ResultsController extends WP_REST_Controller {
 
 		// Enrich items with flagged and trashed state (fresh from DB).
 		foreach ( $items as $key => &$item ) {
-			$att_id               = (int) ( $item[ 'attachment_id' ] ?? $item[ 'id' ] ?? $key );
-			$post_status          = get_post_field( 'post_status', $att_id );
-			$item[ 'is_flagged' ] = $att_id > 0 && (bool) get_post_meta( $att_id, '_vmfa_flagged_for_review', true );
-			$item[ 'is_trashed' ] = 'trash' === $post_status;
+			$att_id             = (int) ( $item['attachment_id'] ?? $item['id'] ?? $key );
+			$post_status        = get_post_field( 'post_status', $att_id );
+			$item['is_flagged'] = $att_id > 0 && (bool) get_post_meta( $att_id, '_vmfa_flagged_for_review', true );
+			$item['is_trashed'] = 'trash' === $post_status;
 		}
 		unset( $item );
 
@@ -263,10 +270,10 @@ class ResultsController extends WP_REST_Controller {
 
 		// Enrich references with source titles.
 		foreach ( $references as &$ref ) {
-			if ( $ref[ 'source_id' ] > 0 ) {
-				$source_post           = get_post( (int) $ref[ 'source_id' ] );
-				$ref[ 'source_title' ] = $source_post ? get_the_title( $source_post ) : '';
-				$ref[ 'source_url' ]   = $source_post ? get_edit_post_link( $source_post->ID, 'raw' ) : '';
+			if ( $ref['source_id'] > 0 ) {
+				$source_post         = get_post( (int) $ref['source_id'] );
+				$ref['source_title'] = $source_post ? get_the_title( $source_post ) : '';
+				$ref['source_url']   = $source_post ? get_edit_post_link( $source_post->ID, 'raw' ) : '';
 			}
 		}
 
@@ -294,8 +301,8 @@ class ResultsController extends WP_REST_Controller {
 				'file_size'     => $file_path && file_exists( $file_path ) ? wp_filesize( $file_path ) : 0,
 				'upload_date'   => $attachment->post_date,
 				'thumbnail_url' => wp_get_attachment_image_url( $attachment_id, 'thumbnail' ) ?: '',
-				'width'         => $metadata[ 'width' ] ?? 0,
-				'height'        => $metadata[ 'height' ] ?? 0,
+				'width'         => $metadata['width'] ?? 0,
+				'height'        => $metadata['height'] ?? 0,
 				'status'        => $status,
 				'references'    => $references,
 				'edit_url'      => get_edit_post_link( $attachment_id, 'raw' ),
@@ -314,7 +321,7 @@ class ResultsController extends WP_REST_Controller {
 		$per_page = $request->get_param( 'per_page' );
 
 		$all_results       = get_option( 'vmfa_cleanup_results', array() );
-		$duplicate_results = $all_results[ 'duplicate' ] ?? array();
+		$duplicate_results = $all_results['duplicate'] ?? array();
 
 		if ( empty( $duplicate_results ) ) {
 			return rest_ensure_response(
@@ -335,29 +342,35 @@ class ResultsController extends WP_REST_Controller {
 		$reference_index = new ReferenceIndex();
 		foreach ( $groups as &$group ) {
 			// Filter out deleted members.
-			$group[ 'members' ] = array_filter( $group[ 'members' ], function ( $member ) {
-				$att_id = (int) $member[ 'attachment_id' ];
-				clean_post_cache( $att_id );
-				$post = get_post( $att_id );
-				return $post && 'attachment' === $post->post_type;
-			} );
+			$group['members'] = array_filter(
+				$group['members'],
+				function ( $member ) {
+					$att_id = (int) $member['attachment_id'];
+					clean_post_cache( $att_id );
+					$post = get_post( $att_id );
+					return $post && 'attachment' === $post->post_type;
+				}
+			);
 
-			foreach ( $group[ 'members' ] as &$member ) {
-				$att_id                      = (int) $member[ 'attachment_id' ];
-				$refs                        = $reference_index->get_references( $att_id );
-				$member[ 'reference_count' ] = count( $refs );
-				$member[ 'is_trashed' ]      = 'trash' === get_post_field( 'post_status', $att_id );
+			foreach ( $group['members'] as &$member ) {
+				$att_id                    = (int) $member['attachment_id'];
+				$refs                      = $reference_index->get_references( $att_id );
+				$member['reference_count'] = count( $refs );
+				$member['is_trashed']      = 'trash' === get_post_field( 'post_status', $att_id );
 			}
 
 			// Re-index members array.
-			$group[ 'members' ] = array_values( $group[ 'members' ] );
+			$group['members'] = array_values( $group['members'] );
 		}
 		unset( $group, $member );
 
 		// Filter out groups with less than 2 members (no longer duplicates).
-		$groups = array_filter( $groups, function ( $group ) {
-			return count( $group[ 'members' ] ) >= 2;
-		} );
+		$groups = array_filter(
+			$groups,
+			function ( $group ) {
+				return count( $group['members'] ) >= 2;
+			}
+		);
 		$groups = array_values( $groups );
 
 		// Paginate groups.
@@ -425,8 +438,8 @@ class ResultsController extends WP_REST_Controller {
 				'file_size'     => $file_path && file_exists( $file_path ) ? wp_filesize( $file_path ) : 0,
 				'upload_date'   => $attachment->post_date,
 				'thumbnail_url' => wp_get_attachment_image_url( $attachment->ID, 'thumbnail' ) ?: '',
-				'width'         => $metadata[ 'width' ] ?? 0,
-				'height'        => $metadata[ 'height' ] ?? 0,
+				'width'         => $metadata['width'] ?? 0,
+				'height'        => $metadata['height'] ?? 0,
 				'trashed_at'    => get_post_meta( $attachment->ID, '_wp_trash_meta_time', true ),
 			);
 		}
@@ -456,7 +469,7 @@ class ResultsController extends WP_REST_Controller {
 				'post_status'    => 'inherit',
 				'posts_per_page' => $per_page,
 				'paged'          => $page,
-				'meta_key'       => '_vmfa_flagged_for_review',
+				'meta_key'       => '_vmfa_flagged_for_review', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Flag lookup requires meta_key filter.
 				'meta_compare'   => 'EXISTS',
 				'orderby'        => 'date',
 				'order'          => 'DESC',
@@ -477,8 +490,8 @@ class ResultsController extends WP_REST_Controller {
 				'file_size'     => $file_path && file_exists( $file_path ) ? wp_filesize( $file_path ) : 0,
 				'upload_date'   => $attachment->post_date,
 				'thumbnail_url' => wp_get_attachment_image_url( $attachment->ID, 'thumbnail' ) ?: '',
-				'width'         => $metadata[ 'width' ] ?? 0,
-				'height'        => $metadata[ 'height' ] ?? 0,
+				'width'         => $metadata['width'] ?? 0,
+				'height'        => $metadata['height'] ?? 0,
 				'flagged_at'    => get_post_meta( $attachment->ID, '_vmfa_flagged_for_review', true ),
 				'is_flagged'    => true,
 			);

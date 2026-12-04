@@ -185,7 +185,7 @@ class Commands {
 					'post_type'      => 'attachment',
 					'post_status'    => 'inherit',
 					'posts_per_page' => -1,
-					'meta_key'       => '_vmfa_flagged_for_review',
+					'meta_key'       => '_vmfa_flagged_for_review', // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Flag lookup requires meta_key filter.
 					'fields'         => 'ids',
 				)
 			);
@@ -210,7 +210,7 @@ class Commands {
 			}
 
 			foreach ( $results[ $t ] as $item ) {
-				$id      = $item[ 'id' ] ?? $item[ 'attachment_id' ] ?? 0;
+				$id      = $item['id'] ?? $item['attachment_id'] ?? 0;
 				$items[] = array(
 					'id'    => $id,
 					'title' => get_the_title( $id ),
@@ -254,33 +254,33 @@ class Commands {
 		$stats = array(
 			array(
 				'metric' => 'Status',
-				'value'  => $progress[ 'status' ] ?? 'idle',
+				'value'  => $progress['status'] ?? 'idle',
 			),
 			array(
 				'metric' => 'Phase',
-				'value'  => $progress[ 'phase' ] ?? 'none',
+				'value'  => $progress['phase'] ?? 'none',
 			),
 			array(
 				'metric' => 'Progress',
-				'value'  => isset( $progress[ 'processed' ], $progress[ 'total' ] )
-					? sprintf( '%d / %d', $progress[ 'processed' ], $progress[ 'total' ] )
+				'value'  => isset( $progress['processed'], $progress['total'] )
+					? sprintf( '%d / %d', $progress['processed'], $progress['total'] )
 					: 'N/A',
 			),
 			array(
 				'metric' => 'Unused',
-				'value'  => count( $results[ 'unused' ] ?? array() ),
+				'value'  => count( $results['unused'] ?? array() ),
 			),
 			array(
 				'metric' => 'Duplicates',
-				'value'  => count( $results[ 'duplicate' ] ?? array() ),
+				'value'  => count( $results['duplicate'] ?? array() ),
 			),
 			array(
 				'metric' => 'Oversized',
-				'value'  => count( $results[ 'oversized' ] ?? array() ),
+				'value'  => count( $results['oversized'] ?? array() ),
 			),
 			array(
 				'metric' => 'Last scan',
-				'value'  => $progress[ 'completed_at' ] ?? 'never',
+				'value'  => $progress['completed_at'] ?? 'never',
 			),
 		);
 
@@ -412,7 +412,7 @@ class Commands {
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
 	 */
-	public function flag( array $args, array $assoc_args ): void {
+	public function flag( array $args, array $assoc_args ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- WP-CLI command signature.
 		$ids       = array_map( 'absint', $args );
 		$timestamp = current_time( 'mysql', true );
 
@@ -439,7 +439,7 @@ class Commands {
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
 	 */
-	public function unflag( array $args, array $assoc_args ): void {
+	public function unflag( array $args, array $assoc_args ): void { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- WP-CLI command signature.
 		$ids = array_map( 'absint', $args );
 
 		foreach ( $ids as $id ) {
@@ -467,7 +467,7 @@ class Commands {
 	 */
 	public function duplicates( array $args, array $assoc_args ): void {
 		$format = Utils\get_flag_value( $assoc_args, 'format', 'table' );
-		$groups = $this->plugin->detectors()[ 'duplicate' ]->get_groups();
+		$groups = $this->plugin->detectors()['duplicate']->get_groups();
 
 		if ( empty( $groups ) ) {
 			WP_CLI::log( 'No duplicate groups found. Run `wp vmfa-cleanup scan` first.' );
@@ -476,15 +476,15 @@ class Commands {
 
 		$items = array();
 		foreach ( $groups as $hash => $group ) {
-			$primary = $group[ 'primary' ] ?? $group[ 'members' ][ 0 ][ 'id' ];
+			$primary = $group['primary'] ?? $group['members'][0]['id'];
 
-			foreach ( $group[ 'members' ] as $member ) {
+			foreach ( $group['members'] as $member ) {
 				$items[] = array(
 					'group_hash' => substr( $hash, 0, 12 ),
-					'id'         => $member[ 'id' ],
-					'title'      => get_the_title( $member[ 'id' ] ),
-					'is_primary' => $member[ 'id' ] === $primary ? 'yes' : 'no',
-					'file_size'  => size_format( $member[ 'file_size' ] ?? 0 ),
+					'id'         => $member['id'],
+					'title'      => get_the_title( $member['id'] ),
+					'is_primary' => $member['id'] === $primary ? 'yes' : 'no',
+					'file_size'  => size_format( $member['file_size'] ?? 0 ),
 				);
 			}
 		}
@@ -560,7 +560,7 @@ class Commands {
 
 		return array_map(
 			function ( $item ) {
-				return (int) ( $item[ 'id' ] ?? $item[ 'attachment_id' ] ?? 0 );
+				return (int) ( $item['id'] ?? $item['attachment_id'] ?? 0 );
 			},
 			$results[ $type ]
 		);
@@ -574,10 +574,12 @@ class Commands {
 	private function get_all_attachment_ids(): array {
 		global $wpdb;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-		return array_map( 'intval', $wpdb->get_col(
-			"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_status = 'inherit'"
-		) );
+		return array_map(
+			'intval',
+			$wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-off CLI query; result must be fresh.
+				"SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND post_status = 'inherit'"
+			)
+		);
 	}
 
 	/**
@@ -601,7 +603,7 @@ class Commands {
 	 */
 	private function get_or_create_archive_folder(): int {
 		$settings    = get_option( 'vmfa_media_cleanup_settings', array() );
-		$folder_name = $settings[ 'archive_folder_name' ] ?? 'Archive';
+		$folder_name = $settings['archive_folder_name'] ?? 'Archive';
 
 		/** This filter is documented in src/php/REST/ActionsController.php */
 		$folder_name = apply_filters( 'vmfa_cleanup_archive_folder_name', $folder_name );
@@ -618,7 +620,7 @@ class Commands {
 			WP_CLI::error( 'Could not create Archive folder: ' . $result->get_error_message() );
 		}
 
-		return $result[ 'term_id' ];
+		return $result['term_id'];
 	}
 
 	/**
@@ -631,8 +633,8 @@ class Commands {
 	private function format_item_info( string $type, array $item ): string {
 		return match ( $type ) {
 			'unused'    => 'No references found',
-			'duplicate' => sprintf( 'Hash: %s', substr( $item[ 'hash' ] ?? 'unknown', 0, 12 ) ),
-			'oversized' => sprintf( 'Size: %s (over by %s)', size_format( $item[ 'file_size' ] ?? 0 ), size_format( $item[ 'over_by' ] ?? 0 ) ),
+			'duplicate' => sprintf( 'Hash: %s', substr( $item['hash'] ?? 'unknown', 0, 12 ) ),
+			'oversized' => sprintf( 'Size: %s (over by %s)', size_format( $item['file_size'] ?? 0 ), size_format( $item['over_by'] ?? 0 ) ),
 			default     => '',
 		};
 	}
