@@ -4,7 +4,7 @@ Tags: media, cleanup, unused, duplicates, virtual-media-folders
 Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.4.2
+Stable tag: 1.4.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,10 @@ Yes. Scanning runs in the background via Action Scheduler with configurable batc
 4. Settings panel with threshold configuration.
 
 == Changelog ==
+
+= 1.4.3 =
+* Fixed: `wp vmfa-cleanup` commands no longer fail with a PHP fatal error (ArgumentCountError); the CLI command is now registered as an instance.
+* Fixed: `wp vmfa-cleanup list` works as documented.
 
 = 1.4.2 =
 * Fixed: Starting or re-running a scan no longer fails with a PHP fatal error (call to the removed Plugin::maybe_load_action_scheduler()).
