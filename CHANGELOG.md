@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `wp vmfa-cleanup` commands no longer fail with a PHP fatal error (`ArgumentCountError` in `CLI\Commands::__construct()`); the command is now registered as an instance bound to the plugin.
+- `wp vmfa-cleanup list` works as documented (it was only reachable as `list_`).
+
 ## [1.4.2] - 2026-12-04
 
 ### Fixed

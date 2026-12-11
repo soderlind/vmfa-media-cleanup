@@ -164,6 +164,8 @@ class Commands {
 	 *     wp vmfa-cleanup list --type=unused --format=csv
 	 *     wp vmfa-cleanup list --type=oversized --format=json
 	 *
+	 * @subcommand list
+	 *
 	 * @param array $args       Positional arguments.
 	 * @param array $assoc_args Named arguments.
 	 */

@@ -148,7 +148,8 @@ final class Plugin extends AbstractPlugin {
 	 */
 	protected function init_cli(): void {
 		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			\WP_CLI::add_command( 'vmfa-cleanup', CLI\Commands::class );
+			// Register an instance: WP-CLI constructs class names without arguments.
+			\WP_CLI::add_command( 'vmfa-cleanup', new CLI\Commands( $this ) );
 		}
 	}
 
